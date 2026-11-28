@@ -1,12 +1,13 @@
 (() => {
+  if (new URLSearchParams(window.location.search).get('crt') !== 'dev') return;
+
   const root = document.documentElement;
   const storageKey = 'crt-settings-v2';
-  const developerMode = new URLSearchParams(window.location.search).get('crt') === 'dev';
+  const enabledKey = 'crt-dev-effect';
   const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const panel = document.getElementById('crt-panel');
   const launcher = document.getElementById('crt-settings');
-  const toggle = document.getElementById('crt-toggle');
   const enabledInput = document.getElementById('crt-enabled');
   const motionInput = document.getElementById('crt-motion');
   const presetInput = document.getElementById('crt-preset');
@@ -14,10 +15,14 @@
   const exportInput = document.getElementById('crt-export');
   const noise = document.getElementById('crt-noise');
   const displacement = document.getElementById('crt-displacement');
-  if (!panel || !launcher || !toggle) return;
+  if (!panel || !launcher) return;
+
+  try {
+    if (localStorage.getItem(enabledKey) === 'on') root.dataset.crt = 'on';
+  } catch (_) {}
 
   const defaults = {
-    light: { intensity: 96, scanlines: 31, grain: 42, glow: 74, vignette: 65, flicker: 9, buzz: 0, distortion: 0, speed: 0, motion: true },
+    light: { intensity: 40, scanlines: 40, grain: 20, glow: 25, vignette: 55, flicker: 3, buzz: 0, distortion: 0, speed: 3, motion: true },
     dark: { intensity: 96, scanlines: 49, grain: 42, glow: 74, vignette: 65, flicker: 9, buzz: 0, distortion: 0, speed: 0, motion: true }
   };
   const presets = {
@@ -37,29 +42,26 @@
     ['speed', 'animation speed', 'signal']
   ];
   const profiles = { light: { ...defaults.light }, dark: { ...defaults.dark } };
-  // Public pages always use the approved profiles. Experimental overrides stay in developer mode.
-  if (developerMode) {
-    try {
-      const saved = JSON.parse(localStorage.getItem(storageKey));
-      Object.keys(profiles).forEach(mode => {
-        const profile = saved?.[mode];
-        if (!profile || typeof profile !== 'object') return;
-        controls.forEach(([key]) => {
-          if (typeof profile[key] === 'number' && Number.isFinite(profile[key])) {
-            profiles[mode][key] = Math.max(0, Math.min(100, Math.round(profile[key])));
-          }
-        });
-        if (typeof profile.motion === 'boolean') profiles[mode].motion = profile.motion;
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    Object.keys(profiles).forEach(mode => {
+      const profile = saved?.[mode];
+      if (!profile || typeof profile !== 'object') return;
+      controls.forEach(([key]) => {
+        if (typeof profile[key] === 'number' && Number.isFinite(profile[key])) {
+          profiles[mode][key] = Math.max(0, Math.min(100, Math.round(profile[key])));
+        }
       });
-    } catch (_) {}
-  }
+      if (typeof profile.motion === 'boolean') profiles[mode].motion = profile.motion;
+    });
+  } catch (_) {}
   const currentTheme = () => root.dataset.theme || (systemDark.matches ? 'dark' : 'light');
   let theme = currentTheme();
   let settings = profiles[theme];
 
   const inputs = {};
   const outputs = {};
-  if (developerMode) controls.forEach(([key, name, group]) => {
+  controls.forEach(([key, name, group]) => {
     const label = document.createElement('label');
     label.className = 'crt-setting';
     label.htmlFor = `crt-${key}`;
@@ -106,7 +108,7 @@
   };
 
   const syncMotion = () => {
-    const animate = root.dataset.crt !== 'off' && settings.motion && !reducedMotion.matches && !document.hidden && settings.intensity > 0;
+    const animate = root.dataset.crt === 'on' && settings.motion && !reducedMotion.matches && !document.hidden && settings.intensity > 0;
     root.dataset.crtAnimate = String(animate);
     const needsFrames = animate && (settings.flicker > 0 || settings.buzz > 0 || settings.distortion > 0);
     if (needsFrames && !frameId) frameId = requestAnimationFrame(frame);
@@ -121,26 +123,22 @@
   };
 
   function apply(persist = true) {
-    const enabled = root.dataset.crt !== 'off';
-    toggle.textContent = enabled ? 'crt on' : 'crt off';
-    toggle.setAttribute('aria-pressed', String(enabled));
-    if (developerMode) {
-      enabledInput.checked = enabled;
-      motionInput.checked = settings.motion && !reducedMotion.matches;
-      motionInput.disabled = reducedMotion.matches;
-      document.getElementById('crt-motion-note').hidden = !reducedMotion.matches;
-      document.getElementById('crt-profile').textContent = `editing ${theme} mode`;
-      controls.forEach(([key]) => {
-        inputs[key].value = settings[key];
-        const value = key === 'speed' ? `${rate().toFixed(2)}×` : `${settings[key]}%`;
-        outputs[key].textContent = value;
-        inputs[key].setAttribute('aria-valuetext', value);
-      });
-      presetInput.value = controls.every(([key]) => defaults[theme][key] === settings[key]) ? 'default' :
-        Object.keys(presets).find(name => controls.every(([key]) => presets[name][key] === settings[key])) || 'custom';
-      exportInput.value = JSON.stringify({ enabled, ...settings }, null, 2);
-      status.textContent = '';
-    }
+    const enabled = root.dataset.crt === 'on';
+    enabledInput.checked = enabled;
+    motionInput.checked = settings.motion && !reducedMotion.matches;
+    motionInput.disabled = reducedMotion.matches;
+    document.getElementById('crt-motion-note').hidden = !reducedMotion.matches;
+    document.getElementById('crt-profile').textContent = `editing ${theme} mode`;
+    controls.forEach(([key]) => {
+      inputs[key].value = settings[key];
+      const value = key === 'speed' ? `${rate().toFixed(2)}×` : `${settings[key]}%`;
+      outputs[key].textContent = value;
+      inputs[key].setAttribute('aria-valuetext', value);
+    });
+    presetInput.value = controls.every(([key]) => defaults[theme][key] === settings[key]) ? 'default' :
+      Object.keys(presets).find(name => controls.every(([key]) => presets[name][key] === settings[key])) || 'custom';
+    exportInput.value = JSON.stringify({ enabled, ...settings }, null, 2);
+    status.textContent = '';
     set('lines-opacity', amount('scanlines'));
     set('grain-opacity', amount('grain'));
     set('vignette-opacity', amount('vignette'));
@@ -151,17 +149,16 @@
     set('warp-filter', amount('distortion') > 0 ? 'url("#crt-signal-warp")' : 'none');
     displacement.setAttribute('scale', String(amount('distortion') * 10));
     syncMotion();
-    if (persist && developerMode) {
+    if (persist) {
       try { localStorage.setItem(storageKey, JSON.stringify(profiles)); } catch (_) {}
     }
   }
 
   const setEnabled = enabled => {
     root.dataset.crt = enabled ? 'on' : 'off';
-    try { localStorage.setItem('crt-effect', root.dataset.crt); } catch (_) {}
+    try { localStorage.setItem(enabledKey, root.dataset.crt); } catch (_) {}
     apply(false);
   };
-  toggle.addEventListener('click', () => setEnabled(root.dataset.crt === 'off'));
   enabledInput.addEventListener('change', () => setEnabled(enabledInput.checked));
   motionInput.addEventListener('change', () => { settings.motion = motionInput.checked; apply(); });
   presetInput.addEventListener('change', () => {
@@ -191,7 +188,6 @@
     launcher.focus();
   };
   launcher.addEventListener('click', () => {
-    if (!developerMode) return;
     if (!panel.hidden) { closePanel(); return; }
     panel.hidden = false;
     launcher.setAttribute('aria-expanded', 'true');
@@ -212,7 +208,6 @@
   new MutationObserver(updateTheme).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   systemDark.addEventListener('change', updateTheme);
   document.addEventListener('visibilitychange', syncMotion);
-  toggle.hidden = false;
-  launcher.hidden = !developerMode;
+  launcher.hidden = false;
   apply(false);
 })();

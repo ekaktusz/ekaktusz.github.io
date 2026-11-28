@@ -31,13 +31,19 @@ bundle exec ruby scripts/check_site.rb
 
 ## CRT controls
 
-Visitors can toggle the CRT effect on or off in the header. The default
-settings follow the current light or dark theme.
+The CRT effect and its controls are hidden on regular visits. To preview it,
+append `?crt=dev` to any page URL, open **tune crt**, and check **CRT enabled**.
+The browser remembers whether the preview is enabled and saves tuning settings
+separately for light and dark mode. These settings apply only with `?crt=dev`.
+"Reset this mode" restores the current theme's defaults and enables the preview.
 
-Append `?crt=dev` to any page URL to reveal the full tuner, for example
-`http://127.0.0.1:4000/?crt=dev`. Developer adjustments save separately for
-light and dark mode in this browser and apply only while the URL has that
-parameter. "Reset this mode" restores the current theme's site defaults.
+## Font preview
+
+Append `?fonts=dev` to any page URL to try Uncial Antiqua on the site title and
+headings. Use **font preview** to switch fonts live, or choose **Other Google
+Font** and enter a family name. The browser remembers your choice for URLs
+with `?fonts=dev`. Add `?fonts=dev&font=nous` to start with Oswald headings
+and Mona Sans body text.
 
 ## Repository guide
 

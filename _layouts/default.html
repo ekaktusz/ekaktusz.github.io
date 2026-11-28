@@ -8,16 +8,10 @@
         const root = document.documentElement;
         const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
         const key = 'color-theme';
-        const crtKey = 'crt-effect';
 
         try {
           const saved = localStorage.getItem(key);
           if (saved === 'light' || saved === 'dark') root.dataset.theme = saved;
-        } catch (_) {}
-
-        try {
-          const saved = localStorage.getItem(crtKey);
-          if (saved === 'on' || saved === 'off') root.dataset.crt = saved;
         } catch (_) {}
 
         document.addEventListener('DOMContentLoaded', () => {
@@ -50,6 +44,7 @@
     <link rel="stylesheet" href="{{ site.baseurl }}/style.css">
     <script src="{{ site.baseurl }}/assets/signal.js" defer></script>
     <script src="{{ site.baseurl }}/assets/crt.js" defer></script>
+    <script src="{{ site.baseurl }}/assets/font-preview.js" defer></script>
     {% if page.ascii_cockatiel %}
     <link rel="stylesheet" href="{{ site.baseurl }}/assets/cockatiel.css">
     <script src="{{ site.baseurl }}/assets/cockatiel.js" defer></script>
@@ -63,7 +58,9 @@
 
     <div class="crt-screen">
     <header class="site-header">
-      <a class="site-title" href="{{ site.baseurl }}/"><span class="site-mark" aria-hidden="true">龴ↀ◡ↀ龴</span> {{ site.name }}</a>
+      <a class="site-title" href="{{ site.baseurl }}/"><span class="site-mark" aria-hidden="true">龴ↀ◡ↀ龴</span> {{ site.name }} <span class="site-sword" aria-hidden="true">     \ ____________
+(o)==|____________&gt;
+     /</span></a>
       <p class="site-description">{{ site.description }}</p>
       <nav aria-label="Primary navigation">
         <a href="{{ site.baseurl }}/"{% if page.url == "/" %} aria-current="page"{% endif %}>blog</a>
@@ -72,10 +69,30 @@
         <span class="theme-controls">
           <button id="theme-toggle" type="button" hidden></button>
           <button id="theme-reset" type="button" hidden>auto</button>
-          <button id="crt-toggle" type="button" title="Toggle the CRT screen effect" aria-pressed="true" hidden>crt on</button>
           <button id="crt-settings" type="button" aria-controls="crt-panel" aria-expanded="false" hidden>tune crt</button>
         </span>
       </nav>
+      <form id="font-preview" class="font-preview" hidden>
+        <label for="preview-family">font preview</label>
+        <select id="preview-family">
+          <option value="Uncial Antiqua" data-google>Uncial Antiqua</option>
+          <option value="nous" data-google data-heading="Oswald" data-body="Mona Sans">Nous Research (Oswald + Mona Sans)</option>
+          <option value="Oswald" data-google>Oswald</option>
+          <option value="Mona Sans" data-google>Mona Sans</option>
+          <option value="EB Garamond" data-google>EB Garamond</option>
+          <option value="Deutsch Gothic">Deutsch Gothic (site default)</option>
+          <option value="Chomsky">Chomsky</option>
+          <option value="IBM Plex Mono">IBM Plex Mono</option>
+          <option value="Georgia">Georgia</option>
+          <option value="">Other Google Font</option>
+        </select>
+        <div id="preview-custom" hidden>
+          <label for="preview-font-name">Google Fonts family</label>
+          <input id="preview-font-name" type="text" maxlength="80" disabled>
+          <button type="submit">preview</button>
+        </div>
+        <span id="preview-font-status" role="status"></span>
+      </form>
     </header>
 
     <main id="main">

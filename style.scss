@@ -89,6 +89,7 @@
 
 :root {
   color-scheme: light;
+  --heading-font: "Deutsch Gothic";
   --background: #e2ddd5;
   --heading: #222;
   --text: #444;
@@ -114,11 +115,12 @@
   --signal-magenta: #a44b85;
   --crt-scanline: rgba(34, 28, 47, 0.2);
   --crt-phosphor: rgba(129, 80, 168, 0.3);
-  --crt-vignette: rgba(25, 18, 36, 0.35);
-  --crt-lines-opacity: 0.2976;
-  --crt-grain-opacity: 0.4032;
-  --crt-vignette-opacity: 0.624;
-  --crt-glow: 2.13px;
+  --crt-vignette: rgba(25, 18, 36, 0.9);
+  --crt-vignette-extent: farthest-side;
+  --crt-lines-opacity: 0.16;
+  --crt-grain-opacity: 0.08;
+  --crt-vignette-opacity: 0.22;
+  --crt-glow: 0.3px;
   --crt-roll-opacity: 0;
   --crt-flicker-opacity: 0;
   --crt-jitter-x: 0px;
@@ -154,7 +156,11 @@
   --crt-scanline: rgba(0, 0, 0, 0.34);
   --crt-phosphor: rgba(215, 184, 255, 0.4);
   --crt-vignette: rgba(0, 0, 0, 0.85);
+  --crt-vignette-extent: farthest-corner;
   --crt-lines-opacity: 0.4704;
+  --crt-grain-opacity: 0.4032;
+  --crt-vignette-opacity: 0.624;
+  --crt-glow: 2.13px;
 }
 
 :root[data-theme="dark"] {
@@ -182,13 +188,13 @@ body {
   padding: 20px;
   background: transparent;
   color: var(--text);
-  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-family: var(--body-font, "IBM Plex Mono"), ui-monospace, monospace;
   line-height: 1.5;
   overflow-wrap: break-word;
 }
 
 // The content can wobble while the tuning panel stays steady and usable.
-:root:not([data-crt="off"]) .crt-screen {
+:root[data-crt="on"] .crt-screen {
   text-shadow: 0 0 var(--crt-glow) var(--crt-phosphor);
   filter: var(--crt-warp-filter, none);
   transform: translate(var(--crt-jitter-x), var(--crt-jitter-y)) skewX(var(--crt-skew));
@@ -210,7 +216,7 @@ body {
   pointer-events: none;
 }
 
-:root:not([data-crt="off"]) .crt-overlay {
+:root[data-crt="on"] .crt-overlay {
   display: block;
 }
 
@@ -237,7 +243,7 @@ body {
 }
 
 .crt-vignette {
-  background: radial-gradient(ellipse at center, transparent 32%, var(--crt-vignette) 100%);
+  background: radial-gradient(ellipse var(--crt-vignette-extent) at center, transparent 32%, var(--crt-vignette) 100%);
   opacity: var(--crt-vignette-opacity);
 }
 
@@ -327,7 +333,7 @@ a:focus-visible {
   display: block;
   background: var(--selection);
   color: var(--selection-text);
-  font-family: "Deutsch Gothic", "IBM Plex Mono", sans-serif;
+  font-family: var(--heading-font), "IBM Plex Mono", sans-serif;
   font-size: 1.8em;
   font-weight: 400;
   text-decoration: none;
@@ -338,6 +344,17 @@ a:focus-visible {
   font-style: normal;
   font-size: 0.833333em;
   font-size-adjust: none;
+}
+
+.site-sword {
+  display: inline-block;
+  margin-inline-start: 0.4em;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.48em;
+  font-weight: 700;
+  line-height: 0.75;
+  vertical-align: middle;
+  white-space: pre;
 }
 
 .site-title.is-tuning {
@@ -405,6 +422,28 @@ nav a[aria-current="page"] {
 .theme-controls button:hover,
 .theme-controls button:focus-visible {
   text-decoration: underline;
+}
+
+.font-preview {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 0.85em;
+}
+
+.font-preview select,
+.font-preview input,
+.font-preview button {
+  max-width: 100%;
+  font: inherit;
+}
+
+.font-preview :is(select, input, button):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+#preview-custom {
+  margin-top: 6px;
 }
 
 .theme-controls button:focus-visible {
@@ -571,7 +610,7 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: "Deutsch Gothic", "IBM Plex Mono", sans-serif;
+  font-family: var(--heading-font), "IBM Plex Mono", sans-serif;
   color: var(--heading);
   line-height: 1.25;
   font-weight: 400;
@@ -1003,7 +1042,6 @@ td {
 
   .site-title {
     font-size: clamp(1.2rem, 6.48vw, 1.8rem);
-    white-space: nowrap;
   }
 
   .post-list li,
@@ -1026,7 +1064,7 @@ td {
     animation: none;
   }
 
-  :root:not([data-crt="off"]) .crt-screen {
+  :root[data-crt="on"] .crt-screen {
     transform: none;
   }
 
@@ -1049,13 +1087,13 @@ td {
 }
 
 @media print, (forced-colors: active), (prefers-contrast: more) {
-  :root:not([data-crt="off"]) .crt-screen {
+  :root[data-crt="on"] .crt-screen {
     filter: none;
     transform: none;
     text-shadow: none;
   }
 
-  :root:not([data-crt="off"]) .crt-overlay,
+  :root[data-crt="on"] .crt-overlay,
   :root .crt-panel {
     display: none;
   }
