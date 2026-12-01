@@ -18,6 +18,19 @@ you can also find them [on my itch.io page](https://ekaktusz.itch.io/).
 <ul class="project-list">
   <li>
     <span class="project-heading">
+      <a href="https://zahkros.itch.io/deckromancy">Deckromancy</a>
+      <a class="project-source" href="https://github.com/ekaktusz/gameoff2026-deckromancy">source</a>
+    </span>
+    <span class="project-meta">Winter 2026 · Card game · Godot · Game Off 2026 · team coding</span>
+    <details class="project-details">
+      <summary>details + screenshot</summary>
+      <p>Raise fallen creatures and turn them into an army. Use their cards to fight your way to Darius and take back the Water of Life.</p>
+      <p>My contribution was pretty limited. This was our first game that we basically vibe-coded from start to finish.</p>
+      <img src="/images/games/deckromancy.png" alt="Deckromancy battle with two rows of hand-drawn creature cards and a graveyard on the right" width="794" height="445" loading="lazy">
+    </details>
+  </li>
+  <li>
+    <span class="project-heading">
       <a href="https://zahkros.itch.io/brainrot">Brainrot</a>
       <a class="project-source" href="https://github.com/ekaktusz/bullet-hell-jam-7">source</a>
     </span>
