@@ -58,9 +58,17 @@
 
     <div class="crt-screen">
     <header class="site-header">
-      <a class="site-title" href="{{ site.baseurl }}/"><span class="site-mark" aria-hidden="true">龴ↀ◡ↀ龴</span> {{ site.name }} <span class="site-sword" aria-hidden="true">     \ ____________
-(o)==|____________&gt;
-     /</span></a>
+      {% capture sword_blade %}{% for column in (1..100) %}_{% endfor %}{% endcapture %}
+      <a class="site-title" href="{{ site.baseurl }}/">
+        <span class="site-title-label"><span class="site-mark" aria-hidden="true">龴ↀ◡ↀ龴</span> {{ site.name }}</span>
+        <span class="site-sword" aria-hidden="true">
+          <span class="site-sword-art"><span>     \
+(o)==|
+     /</span><span class="site-sword-blade">{{ sword_blade }}
+{{ sword_blade }}</span><span>
+&gt;</span></span>
+        </span>
+      </a>
       <p class="site-description">{{ site.description }}</p>
       <nav aria-label="Primary navigation">
         <a href="{{ site.baseurl }}/"{% if page.url == "/" %} aria-current="page"{% endif %}>blog</a>

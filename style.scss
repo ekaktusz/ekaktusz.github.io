@@ -330,13 +330,19 @@ a:focus-visible {
 .site-title {
   position: relative;
   isolation: isolate;
-  display: block;
+  display: flex;
+  align-items: center;
   background: var(--selection);
   color: var(--selection-text);
   font-family: var(--heading-font), "IBM Plex Mono", sans-serif;
   font-size: 1.8em;
   font-weight: 400;
   text-decoration: none;
+}
+
+.site-title-label {
+  flex: none;
+  max-width: 100%;
 }
 
 .site-title .site-mark {
@@ -347,14 +353,30 @@ a:focus-visible {
 }
 
 .site-sword {
-  display: inline-block;
-  margin-inline-start: 0.4em;
+  container-type: inline-size;
+  flex: 1;
+  min-width: 0;
+  margin-inline-start: 0.9em;
   font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-size: 0.48em;
   font-weight: 700;
   line-height: 0.75;
-  vertical-align: middle;
+}
+
+.site-sword-art {
+  display: grid;
+  grid-template-columns: 6ch minmax(0, 1fr) 1ch;
   white-space: pre;
+}
+
+.site-sword-blade {
+  overflow: hidden;
+}
+
+@container (width < 10ch) {
+  .site-sword-art {
+    display: none;
+  }
 }
 
 .site-title.is-tuning {
@@ -374,6 +396,10 @@ a:focus-visible {
 
 .site-title:visited {
   color: var(--selection-text);
+}
+
+.site-title:hover {
+  text-decoration: none;
 }
 
 .site-description {
@@ -699,23 +725,23 @@ a img {
   vertical-align: middle;
 }
 
-.games-banner img {
+.theme-image-light {
   display: block;
 }
 
-.games-banner .games-banner-dark {
+.theme-image-dark {
   display: none;
 }
 
-:root[data-theme="dark"] .games-banner {
-  .games-banner-light { display: none; }
-  .games-banner-dark { display: block; }
+:root[data-theme="dark"] {
+  .theme-image-light { display: none; }
+  .theme-image-dark { display: block; }
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .games-banner {
-    .games-banner-light { display: none; }
-    .games-banner-dark { display: block; }
+  :root:not([data-theme]) {
+    .theme-image-light { display: none; }
+    .theme-image-dark { display: block; }
   }
 }
 
@@ -992,9 +1018,24 @@ td {
   font-size: 0.9em;
 }
 
-.project-details img {
+.project-gallery {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.project-gallery:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.project-gallery img {
   display: block;
-  max-height: 430px;
+  flex: none;
+  max-width: none;
+  width: auto;
+  height: min(396px, 96.75vw);
   border: 1px solid var(--border);
   object-fit: contain;
 }
